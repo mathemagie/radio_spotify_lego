@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LEGO Radio × Raspberry Pi — Plan d'intégration</title>
+<title>LEGO Radio × Raspberry Pi — Prototype Spotify</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Archivo:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -68,7 +68,7 @@ body{
 
 /* set photo */
 .hero-top{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
-.hero-top>div:first-child{flex:1;min-width:260px}
+.hero-top>div:first-child{flex:1;min-width:0}
 .set-photo{
   width:200px;flex-shrink:0;border-radius:12px;
   background:var(--cream-2);
@@ -103,14 +103,13 @@ body{
 }
 .freq::before{content:"";position:absolute;top:0;left:50%;width:2px;height:10px;background:var(--mustard);transform:translateX(-50%)}
 .freq:hover{color:var(--orange);transform:translateY(-2px)}
-.freq b{display:block;font-size:14px;color:var(--cream)}
 .needle{height:3px;background:var(--red);width:34%;margin-top:8px;border-radius:2px;box-shadow:0 0 8px var(--red);animation:tune 6s ease-in-out infinite alternate}
 @keyframes tune{from{width:18%}to{width:82%}}
 
 /* grille + knobs row */
 .panel-row{display:flex;gap:26px;align-items:center;margin-top:26px;flex-wrap:wrap}
 .grille{
-  flex:1;min-width:240px;height:96px;border-radius:10px;
+  flex:1;min-width:0;height:96px;border-radius:10px;
   background:
     radial-gradient(circle 3px at 8px 8px, #b9ad94 35%, transparent 36%) 0 0/16px 16px,
     linear-gradient(180deg,#d8ccb2,#c9bda1);
@@ -122,7 +121,6 @@ body{
   box-shadow:0 6px 14px rgba(0,0,0,.45), inset 0 2px 3px rgba(255,255,255,.25);
   position:relative;flex-shrink:0;
   transition:transform .6s cubic-bezier(.2,.8,.2,1);
-  cursor:pointer;
 }
 .knob:hover{transform:rotate(120deg)}
 .knob::after{content:"";position:absolute;top:8px;left:50%;width:4px;height:18px;background:var(--mustard);border-radius:2px;transform:translateX(-50%)}
@@ -149,7 +147,6 @@ h2{
   font-family:'Bungee',cursive;font-size:clamp(20px,3vw,28px);
   color:var(--mustard);display:flex;align-items:baseline;gap:14px;margin-bottom:20px;
 }
-h2 .fm{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--red);letter-spacing:.1em}
 .card{
   background:var(--cream);color:var(--ink);border-radius:var(--radius);
   padding:28px 30px;box-shadow:0 14px 34px rgba(0,0,0,.4);
@@ -170,29 +167,13 @@ table.left td:last-child,table.left th:last-child{text-align:left;white-space:no
 code,pre{font-family:'IBM Plex Mono',monospace}
 code{background:rgba(0,0,0,.08);padding:1px 6px;border-radius:5px;font-size:.88em}
 .card.dark code{background:rgba(255,255,255,.08)}
+pre code,.card.dark pre code{font-size:inherit;background:none;padding:0}
 pre{
   background:#11100c;color:#cfe3c8;border-radius:10px;padding:18px 20px;
   font-size:12.5px;line-height:1.55;overflow-x:auto;margin:12px 0;
   border:1px solid #322c1e;box-shadow:inset 0 2px 12px rgba(0,0,0,.6);
 }
 pre .c{color:#7a8a6e}pre .y{color:var(--mustard)}pre .r{color:#e06054}
-
-/* phases */
-.phase{
-  display:grid;grid-template-columns:86px 1fr;gap:0;margin-top:14px;
-  background:var(--cream);color:var(--ink);border-radius:var(--radius);
-  overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.35);
-}
-.phase-no{
-  background:var(--red);color:var(--cream);display:flex;flex-direction:column;
-  align-items:center;justify-content:center;font-family:'Bungee',cursive;
-  font-size:26px;padding:14px 0;
-}
-.phase:nth-child(even) .phase-no{background:var(--olive-deep)}
-.phase-no small{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.2em;opacity:.85}
-.phase-body{padding:20px 26px}
-.phase-body h3{margin-top:0;color:var(--ink)}
-.phase-body p,.phase-body li{font-size:14.5px}
 
 /* controls mapping */
 .controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
@@ -204,7 +185,6 @@ pre .c{color:#7a8a6e}pre .y{color:var(--mustard)}pre .r{color:#e06054}
 
 footer{margin-top:80px;text-align:center;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--dim);letter-spacing:.15em}
 @keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
-@media(max-width:600px){.phase{grid-template-columns:1fr}.phase-no{flex-direction:row;gap:10px;padding:10px}}
 
 /* ───────── animated SVG equalizer in the grille ───────── */
 .grille{position:relative;overflow:hidden}
@@ -227,7 +207,42 @@ footer{margin-top:80px;text-align:center;font-family:'IBM Plex Mono',monospace;f
 
 /* respect users who prefer no motion */
 @media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
   .radio,.chip,section,.needle,.eq rect{animation:none!important}
+  .onair .tx{display:none}
+}
+/* Prototype guide */
+.dial-scale{gap:10px;padding-top:8px}
+.dial-scale::before{top:12px}
+.freq{font-size:12px;padding-top:20px}
+.onair{top:-13px;right:13px;border-radius:6px;padding:2px 6px;background:#1a1814;color:#ff8177}
+.card a, footer a{color:inherit;text-underline-offset:3px}
+.card a:focus-visible, .freq:focus-visible, footer a:focus-visible{outline:2px solid var(--orange);outline-offset:4px}
+.card ol{margin:8px 0;padding-left:22px}
+.card h3:first-child{margin-top:0}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:15px 0 8px}
+.flow span{padding:5px 9px;border:1px solid #63563e;border-radius:6px}
+.flow b{color:var(--mustard)}
+.controls{margin-top:16px}
+.test-audio audio{display:block;width:min(100%,360px);margin:12px 0}
+details{margin-top:18px;border-top:1px solid #d6caaf;padding-top:10px}
+summary{cursor:pointer;font-weight:700}
+table caption{text-align:left;font-weight:700;margin-bottom:5px}
+footer{letter-spacing:.04em}
+@media(max-width:600px){
+  body{padding:24px 12px 50px}
+  .radio{padding:9px}
+  .radio-face,.card{padding:20px 16px}
+  .hero-top{gap:16px}
+  .hero-top>div:first-child{flex-basis:100%}
+  .dial{padding-inline:8px}
+  .dial-scale{gap:4px}
+  .freq{font-size:11px}
+  .panel-row{gap:14px}
+  .knob{width:53px;height:53px}
+  .knob span{font-size:8px;letter-spacing:0}
+  pre{padding:12px}
+  th,td{padding:7px 5px}
 }
 </style>
 </head>
@@ -239,8 +254,8 @@ footer{margin-top:80px;text-align:center;font-family:'IBM Plex Mono',monospace;f
     <div class="radio-face">
       <div class="hero-top">
         <div>
-          <div class="brand">LEGO RADIO<small>× RASPBERRY PI · PLAN D'INTÉGRATION · SET 10334</small></div>
-          <p class="sub">Transformer la radio rétro LEGO en vraie radio Spotify : un Pi Zero 2 W caché à l'intérieur, headless, son propre haut-parleur, pilotée par les boutons LEGO.</p>
+          <h1 class="brand">LEGO RADIO<small>× RASPBERRY PI · SET 10334</small></h1>
+          <p class="sub">Le Pi 3 lit Spotify sur une enceinte Bose en Bluetooth. Les titres se choisissent en SSH. Les boutons de la radio LEGO prendront le relais après le montage.</p>
         </div>
         <figure class="set-photo">
           <img src="https://www.lego.com/cdn/cs/set/assets/blt429843c3c3c643b5/10334.png?format=webply&amp;fit=bounds&amp;quality=60&amp;width=800&amp;height=800&amp;dpr=2" alt="LEGO Retro Radio — set 10334">
@@ -249,15 +264,14 @@ footer{margin-top:80px;text-align:center;font-family:'IBM Plex Mono',monospace;f
       </div>
 
       <div class="dial">
-        <div class="dial-scale">
-          <a class="freq" href="#hw"><b>88</b>MATÉRIEL</a>
-          <a class="freq" href="#wiring"><b>92</b>CÂBLAGE</a>
-          <a class="freq" href="#soft"><b>98</b>LOGICIEL</a>
-          <a class="freq" href="#phases"><b>104</b>PHASES</a>
-          <a class="freq" href="#risk"><b>108</b>RISQUES</a>
-        </div>
+        <nav class="dial-scale" aria-label="Sections du projet">
+          <a class="freq" href="#arch">Prototype</a>
+          <a class="freq" href="#soft">Terminal</a>
+          <a class="freq" href="#audio">Bluetooth</a>
+          <a class="freq" href="#phases">Montage LEGO</a>
+        </nav>
         <div class="needle"></div>
-        <div class="onair">
+        <div class="onair" aria-hidden="true">
           <svg class="tx" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="12" cy="12" r="2.6" fill="#c92a1e"/>
             <circle cx="12" cy="12" r="4" fill="none" stroke="#c92a1e" stroke-width="1.6">
@@ -273,7 +287,7 @@ footer{margin-top:80px;text-align:center;font-family:'IBM Plex Mono',monospace;f
         </div>
       </div>
 
-      <div class="panel-row">
+      <div class="panel-row" aria-hidden="true">
         <div class="knob"><span>VOLUME / PLAY</span></div>
         <div class="grille">
           <svg class="eq" viewBox="0 0 240 96" preserveAspectRatio="none" aria-hidden="true">
@@ -290,198 +304,118 @@ footer{margin-top:80px;text-align:center;font-family:'IBM Plex Mono',monospace;f
     </div>
   </div>
 
-  <!-- decisions -->
-  <div class="decisions">
-    <div class="chip"><em>Audio</em><strong>Le Pi joue le son (raspotify + ampli I2S)</strong></div>
-    <div class="chip"><em>Écran</em><strong>Headless — aucun écran</strong></div>
-    <div class="chip"><em>Contrôles</em><strong>Encodeurs rotatifs derrière les boutons LEGO</strong></div>
-    <div class="chip"><em>Modèle</em><strong>Raspberry Pi Zero 2 W</strong></div>
-    <div class="chip"><em>Alimentation</em><strong>Câble USB à l'arrière, comme un cordon secteur</strong></div>
-  </div>
-
-  <!-- ════════ ARCHITECTURE ════════ -->
-  <section id="arch">
-    <h2><span class="fm">FM 86.0</span>Architecture</h2>
-    <div class="card dark">
-      <p>Deux processus indépendants tournent sur le Pi :</p>
-      <ul>
-        <li><strong style="color:var(--mustard)">raspotify</strong> (librespot packagé) : fait apparaître le Pi comme appareil <strong>Spotify Connect</strong> nommé « LEGO Radio ». Il gère tout le flux audio, survit aux reboots et aux coupures Wi-Fi.</li>
-        <li><strong style="color:var(--mustard)">lego_radio_gpio.py</strong> (nouveau daemon) : lit les encodeurs via <code>gpiozero</code> et appelle l'API Web Spotify (spotipy, PKCE — même auth que le TUI existant) en ciblant l'appareil « LEGO Radio ».</li>
-      </ul>
-<pre>
-                        ┌────────────────────────────────────┐
-                        │        <span class="y">LEGO Retro Radio 10334</span>      │
-                        │                                    │
- Spotify Web API ◄──────┼── lego_radio_gpio.py (daemon)      │
- (play/pause/next/vol)  │        ▲ gpiozero                  │
-                        │        │                           │
-                        │   2× encodeurs KY-040              │
-                        │   (derrière les boutons LEGO)      │
-                        │                                    │
- Spotify Connect ───────┼─► raspotify (librespot)            │
- (flux audio)           │        │ I2S                       │
-                        │   Ampli MAX98357A ──► HP 3W        │
-                        │                  (derrière grille) │
-                        │   Pi Zero 2 W ◄── 5V USB (arrière) │
-                        └────────────────────────────────────┘
-</pre>
-      <p>Le TUI <code>lego_radio.py</code> reste utilisable sur le bureau. Sa logique Spotify (auth PKCE, Liked Songs, contrôle de lecture) est extraite dans un module partagé <code>spotify_core.py</code> utilisé par les deux interfaces.</p>
+  <main>
+    <div class="decisions">
+      <div class="chip"><em>Carte</em><strong>Raspberry Pi 3 Model B · 64 bits</strong></div>
+      <div class="chip"><em>Lecture</em><strong>Spotify Soloist · service utilisateur</strong></div>
+      <div class="chip"><em>Sortie audio</em><strong>Bose SoundLink Mini II · Bluetooth</strong></div>
+      <div class="chip"><em>Commandes</em><strong>Titres likés depuis le terminal SSH</strong></div>
     </div>
-  </section>
 
-  <!-- ════════ MATÉRIEL ════════ -->
-  <section id="hw">
-    <h2><span class="fm">FM 88.0</span>Matériel · ~45–55 €</h2>
-    <div class="card">
-      <table>
-        <tr><th>Pièce</th><th>Rôle</th><th>Prix</th></tr>
-        <tr><td><strong>Raspberry Pi Zero 2 W</strong> + header soudé</td><td>le cerveau</td><td>22 €</td></tr>
-        <tr><td>Ampli I2S <strong>Adafruit MAX98357A</strong> 3W</td><td>sortie audio (le Zero n'en a pas)</td><td>6 €</td></tr>
-        <tr><td>Haut-parleur 4Ω / 3W, ~40–50 mm</td><td>derrière la grille LEGO</td><td>5 €</td></tr>
-        <tr><td>2× encodeurs rotatifs <strong>KY-040</strong> (avec poussoir)</td><td>boutons volume + tuning</td><td>5 €</td></tr>
-        <tr><td>MicroSD 16 Go+ (A1)</td><td>OS</td><td>8 €</td></tr>
-        <tr><td>Alim 5V / 2,5A USB + câble</td><td>« cordon secteur » à l'arrière</td><td>8 €</td></tr>
-        <tr><td>Fils Dupont, perfboard, gaine thermo</td><td>câblage</td><td>—</td></tr>
-      </table>
-    </div>
-  </section>
+    <section id="arch">
+      <h2>Le prototype sur établi</h2>
+      <div class="card dark">
+        <p><code>lego-radio</code> affiche les <strong>Titres likés</strong> via l’API Spotify et pilote la lecture. <strong>Soloist</strong>, le lecteur officiel pour Raspberry Pi, reçoit la musique sur le Pi. PipeWire l’envoie vers le Bose.</p>
+        <div class="flow" aria-label="Du terminal à l’enceinte">
+          <span>Terminal SSH</span><b aria-hidden="true">→</b><span>Spotify Connect</span><b aria-hidden="true">→</b><span>Soloist sur le Pi</span><b aria-hidden="true">→</b><span>PipeWire</span><b aria-hidden="true">→</b><span>Bose en Bluetooth</span>
+        </div>
+        <p>Le test en SSH a chargé <strong>604 titres likés</strong>. La sélection de <strong>Georgy Porgy</strong> de TOTO a lancé la lecture et les deux canaux audio ont été dirigés vers le Bose.</p>
+      </div>
+    </section>
 
-  <!-- ════════ CÂBLAGE ════════ -->
-  <section id="wiring">
-    <h2><span class="fm">FM 92.0</span>Câblage</h2>
-    <div class="card">
-      <h3 style="margin-top:0">MAX98357A (I2S)</h3>
-      <table class="left">
-        <tr><th>Pin ampli</th><th>Pin Pi</th></tr>
-        <tr><td>VIN</td><td>5V (pin 2)</td></tr>
-        <tr><td>GND</td><td>GND (pin 6)</td></tr>
-        <tr><td>BCLK</td><td>GPIO 18 (pin 12)</td></tr>
-        <tr><td>LRC</td><td>GPIO 19 (pin 35)</td></tr>
-        <tr><td>DIN</td><td>GPIO 21 (pin 40)</td></tr>
-      </table>
-      <p>Haut-parleur sur le bornier à vis de l'ampli. GAIN non connecté (9 dB par défaut).</p>
-      <h3>Encodeurs</h3>
-      <table class="left">
-        <tr><th>Encodeur</th><th>CLK</th><th>DT</th><th>SW</th><th>Alim</th></tr>
-        <tr><td><strong>A — Volume</strong> (bouton gauche)</td><td>GPIO 5</td><td>GPIO 6</td><td>GPIO 13</td><td>3V3 + GND</td></tr>
-        <tr><td><strong>B — Tuning</strong> (bouton droit)</td><td>GPIO 16</td><td>GPIO 20</td><td>GPIO 26</td><td>3V3 + GND</td></tr>
-      </table>
-    </div>
-  </section>
+    <section id="soft">
+      <h2>Choisir un titre en SSH</h2>
+      <div class="card">
+        <p>Depuis un ordinateur sur le réseau du Pi, remplace <code>utilisateur@adresse-du-pi</code> par ton compte et l’adresse locale du Pi. La connexion par clé SSH a été vérifiée sur le prototype.</p>
+        <pre><code>ssh utilisateur@adresse-du-pi
+lego-radio</code></pre>
+        <table class="left">
+          <caption>Touches principales</caption>
+          <thead><tr><th scope="col">Touche</th><th scope="col">Action</th></tr></thead>
+          <tbody>
+            <tr><td>↑ / ↓</td><td>Choisir un titre</td></tr>
+            <tr><td><code>/</code></td><td>Filtrer les titres likés</td></tr>
+            <tr><td>Entrée</td><td>Lancer le titre</td></tr>
+            <tr><td><code>d</code></td><td>Sélectionner <strong>LEGO Radio Soloist</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Configurer Soloist sur le Pi</h3>
+        <ol>
+          <li>Installer <strong>Soloist pour Linux ARM64</strong> sur le Pi. Le prototype le lance avec le service utilisateur <code>lego-radio-soloist.service</code>. <a href="https://developer.spotify.com/documentation/soloist/reference/downloads-and-updates">Téléchargements officiels</a></li>
+          <li>Générer une clé Soloist avec un compte Spotify Premium. Sur le Pi configuré pour ce projet, <code>lego-radio-soloist-setup</code> lit la clé à une invite masquée. Garder la clé et les jetons Spotify privés. <a href="https://developer.spotify.com/dashboard/soloist">Clé API Soloist</a></li>
+          <li>Dans Spotify sur un téléphone connecté au même réseau, sélectionner <strong>LEGO Radio Soloist</strong> dans le menu des appareils. L’interface terminal utilise sa propre autorisation Spotify pour charger la bibliothèque.</li>
+        </ol>
+      </div>
+    </section>
 
-  <!-- ════════ CONTRÔLES ════════ -->
-  <section id="controls">
-    <h2><span class="fm">FM 95.0</span>Mapping des contrôles</h2>
-    <div class="controls">
-      <div class="ctl"><em>Volume · rotation</em><strong>Volume ± (API Spotify)</strong></div>
-      <div class="ctl"><em>Volume · pression</em><strong>Play / Pause</strong></div>
-      <div class="ctl"><em>Tuning · rotation</em><strong>Titre suivant / précédent</strong></div>
-      <div class="ctl"><em>Tuning · pression</em><strong>Re-shuffle des Liked Songs</strong></div>
-      <div class="ctl"><em>Tuning · appui long 3 s</em><strong>Extinction propre (poweroff)</strong></div>
-    </div>
-  </section>
+    <section id="audio">
+      <h2>Audio Bluetooth</h2>
+      <div class="card">
+        <h3>Associer le Bose</h3>
+        <p>Mettre le Bose en mode appairage, puis utiliser <code>bluetoothctl</code> sur le Pi.</p>
+        <pre><code>power on
+scan on
+pair ADRESSE_DU_BOSE
+trust ADRESSE_DU_BOSE
+connect ADRESSE_DU_BOSE
+scan off</code></pre>
+        <p>Dans le shell, repérer la sortie Bose avec <code>wpctl status</code>, puis la sélectionner avec <code>wpctl set-default ID_DE_LA_SORTIE</code>. Soloist utilise la sortie par défaut de PipeWire.</p>
+      </div>
+      <div class="card test-audio">
+        <h3>Bip de test · 5 secondes</h3>
+        <p>Ce bip a été envoyé par le Pi et entendu sur le Bose. Ici, le lecteur le joue sur la sortie audio de ton navigateur.</p>
+        <audio controls preload="none" aria-label="Bip de test audio de cinq secondes">
+          <source src="test-micro.mp3" type="audio/mpeg">
+          <source src="test-micro.wav" type="audio/wav">
+          <a href="test-micro.mp3">Télécharger le bip de test</a>
+        </audio>
+        <p><a href="test-micro.mp3" download>MP3</a> · <a href="test-micro.wav" download>WAV</a></p>
+        <p>La capture micro reste à vérifier. <code>arecord -l</code> permet de vérifier qu’une entrée de capture est détectée avant d’enregistrer le bip.</p>
+      </div>
+    </section>
 
-  <!-- ════════ LOGICIEL / PHASES ════════ -->
-  <section id="phases">
-    <h2><span class="fm">FM 104.0</span>Plan logiciel — 8 phases</h2>
+    <section id="phases">
+      <h2>Prochaine étape · montage LEGO</h2>
+      <div class="card" id="hw">
+        <p>Le montage sur établi utilise un <strong>Raspberry Pi 3 Model B</strong>, une microSD, une alimentation 5 V et le Bose externe. Il reste à vérifier l’encombrement de la carte dans le set 10334 et à adapter deux encodeurs aux boutons.</p>
+        <div class="controls" id="controls">
+          <div class="ctl"><em>Bouton volume · prévu</em><strong>Tourner pour régler le volume, appuyer pour mettre en pause ou reprendre.</strong></div>
+          <div class="ctl"><em>Bouton sélection · prévu</em><strong>Tourner pour changer de titre. Le choix de playlists en guise de stations viendra ensuite.</strong></div>
+        </div>
+        <details id="wiring">
+          <summary>Broches proposées pour les encodeurs KY-040</summary>
+          <table class="left">
+            <thead><tr><th scope="col">Bouton</th><th scope="col">CLK</th><th scope="col">DT</th><th scope="col">SW</th></tr></thead>
+            <tbody>
+              <tr><td>Volume</td><td>GPIO 5</td><td>GPIO 6</td><td>GPIO 13</td></tr>
+              <tr><td>Sélection</td><td>GPIO 16</td><td>GPIO 20</td><td>GPIO 26</td></tr>
+            </tbody>
+          </table>
+          <p>Alimentation proposée pour les encodeurs en 3,3 V et masse commune. Les GPIO et la fixation des boutons restent à tester. Un haut-parleur interne avec ampli I²S reste une option pour le montage final.</p>
+        </details>
+      </div>
+    </section>
 
-    <div class="phase"><div class="phase-no">0<small>PHASE</small></div><div class="phase-body">
-      <h3>Montage sur établi (sans LEGO)</h3>
-      <p>Tout est assemblé et testé sur le bureau d'abord. On ne « brique » qu'une fois le logiciel solide.</p>
-    </div></div>
+    <section id="risk">
+      <h2>Dépannage du prototype</h2>
+      <div class="card dark">
+        <pre><code>systemctl --user status lego-radio-soloist.service
+soloist ctl status
+soloist ctl now
+wpctl status</code></pre>
+        <ul>
+          <li><strong>Appareil absent dans Spotify.</strong> Vérifier que le service est actif et que le téléphone est sur le même réseau. Si <code>soloist ctl status</code> indique <code>logged in: no</code>, sélectionner le Pi depuis l’app Spotify du téléphone.</li>
+          <li><strong>Bluetooth bloqué.</strong> Sur le Pi, lancer <code>/usr/sbin/rfkill unblock bluetooth</code>, puis réactiver le contrôleur avec <code>bluetoothctl</code>.</li>
+          <li><strong>Ancien récepteur.</strong> Le service librespot a été désactivé après l’erreur <code>audio key error 0 1</code>. Le lecteur du prototype est Soloist.</li>
+        </ul>
+        <p><a href="https://github.com/mathemagie/radio_spotify_lego/blob/main/real_radio_lego/AGENTS.md">Guide du prototype et commandes de test</a></p>
+      </div>
+    </section>
+  </main>
 
-    <div class="phase"><div class="phase-no">1<small>PHASE</small></div><div class="phase-body">
-      <h3>OS &amp; réseau</h3>
-      <ul>
-        <li>Raspberry Pi OS <strong>Lite 64-bit</strong> flashé avec Raspberry Pi Imager (hostname <code>legoradio</code>, SSH activé, Wi-Fi préconfiguré).</li>
-        <li>Boot → <code>ssh legoradio.local</code> → <code>apt update && apt full-upgrade</code>.</li>
-      </ul>
-    </div></div>
-
-    <div class="phase"><div class="phase-no">2<small>PHASE</small></div><div class="phase-body">
-      <h3>Audio : raspotify</h3>
-<pre><span class="c"># /boot/firmware/config.txt</span>
-dtparam=audio=off
-dtoverlay=hifiberry-dac        <span class="c"># pilote le MAX98357A</span>
-
-<span class="c"># installation</span>
-curl -sL https://dtcooper.github.io/raspotify/install.sh | sh
-
-<span class="c"># /etc/raspotify/conf</span>
-LIBRESPOT_NAME=<span class="y">"LEGO Radio"</span>
-LIBRESPOT_BITRATE=<span class="y">"320"</span>
-LIBRESPOT_INITIAL_VOLUME=<span class="y">"40"</span></pre>
-      <p>Test : <code>speaker-test</code>, puis choisir « LEGO Radio » depuis l'app Spotify du téléphone.</p>
-    </div></div>
-
-    <div class="phase"><div class="phase-no">3<small>PHASE</small></div><div class="phase-body">
-      <h3>Refactor du code (sur le Mac)</h3>
-      <ul>
-        <li>Extraire de <code>lego_radio.py</code> → <code>spotify_core.py</code> : config, auth PKCE + cache de tokens, pagination des Liked Songs, contrôle de lecture (play/pause/next/prev/volume/ciblage d'appareil).</li>
-        <li><code>lego_radio.py</code> garde l'UI curses et importe le core.</li>
-        <li>Nouveau <code>lego_radio_gpio.py</code> : handlers <code>gpiozero</code> RotaryEncoder/Button → appels au core. Débounce + file de travail pour que les appels API ne bloquent jamais les callbacks GPIO. Cible automatiquement « LEGO Radio » ; si rien ne joue, lance les Liked Songs en shuffle.</li>
-        <li>Tests sur l'extraction du core avec un client spotipy mocké (TDD).</li>
-      </ul>
-    </div></div>
-
-    <div class="phase"><div class="phase-no">4<small>PHASE</small></div><div class="phase-body">
-      <h3>Auth sur le Pi (PKCE headless)</h3>
-      <p>La redirection OAuth va vers <code>127.0.0.1:8888</code> — pas de navigateur sur un Pi headless.</p>
-      <ul>
-        <li><strong>Choisi :</strong> s'autoriser une fois sur le Mac, puis copier <code>~/.config/lego_radio/</code> (config + cache de tokens) sur le Pi. spotipy rafraîchit ensuite les tokens tout seul.</li>
-        <li>Secours : <code>ssh -L 8888:127.0.0.1:8888 legoradio.local</code> et finir le flow depuis le navigateur du Mac.</li>
-      </ul>
-    </div></div>
-
-    <div class="phase"><div class="phase-no">5<small>PHASE</small></div><div class="phase-body">
-      <h3>Services systemd</h3>
-      <ul>
-        <li><code>lego-radio-gpio.service</code> : daemon lancé en user normal, <code>Restart=always</code>, <code>After=network-online.target</code>.</li>
-        <li>Logs via journald : <code>journalctl -u lego-radio-gpio -f</code>.</li>
-        <li>Seul le cache de tokens est écrit ; overlayfs lecture seule en option plus tard (longévité SD).</li>
-      </ul>
-    </div></div>
-
-    <div class="phase"><div class="phase-no">6<small>PHASE</small></div><div class="phase-body">
-      <h3>Intégration LEGO</h3>
-      <ul>
-        <li>Haut-parleur monté derrière la grille avant (panneau majoritairement ajouré — le son passe bien).</li>
-        <li>Accouplement des axes KY-040 aux boutons rotatifs du set : axe Technic + connecteur d'axe collé/emmanché sur l'axe en D de l'encodeur — les boutons du set tournent déjà librement.</li>
-        <li>Pi + perfboard au fond du corps de la radio (velcro ou cage en briques) ; câble USB sorti à l'arrière, comme un cordon secteur.</li>
-        <li>Quelques tenons ouverts près du Pi pour l'aération (le Zero 2 W chauffe à peine à cette charge).</li>
-      </ul>
-    </div></div>
-
-    <div class="phase"><div class="phase-no">7<small>PHASE</small></div><div class="phase-body">
-      <h3>Tests &amp; finitions</h3>
-      <ul>
-        <li><strong>Cold-boot :</strong> alimentation → « LEGO Radio » visible sur Connect en ≤ 30 s, boutons opérationnels sans aucune interaction.</li>
-        <li><strong>Coupure Wi-Fi :</strong> raspotify se reconnecte, le daemon réessaie avec backoff.</li>
-        <li><strong>Erreurs API :</strong> 429/5xx → backoff exponentiel, jamais de crash.</li>
-        <li><strong>Extinction par appui long</strong> vérifiée avant fermeture définitive (évite la corruption SD).</li>
-      </ul>
-    </div></div>
-  </section>
-
-  <!-- ════════ RISQUES ════════ -->
-  <section id="risk">
-    <h2><span class="fm">FM 108.0</span>Risques &amp; parades</h2>
-    <div class="card">
-      <table class="left">
-        <tr><th>Risque</th><th>Parade</th></tr>
-        <tr><td>Spotify Premium requis pour le contrôle Connect</td><td>Déjà requis par le TUI existant ; rien ne change</td></tr>
-        <tr><td>OAuth headless</td><td>Cache de tokens copié depuis le Mac ; auto-refresh spotipy</td></tr>
-        <tr><td>Rebonds / pas manqués des encodeurs</td><td>gpiozero RotaryEncoder + file d'appels API</td></tr>
-        <tr><td>Corruption SD sur coupure de courant</td><td>Extinction par appui long ; overlayfs en option</td></tr>
-        <tr><td>librespot disparaît de la liste d'appareils</td><td>Auto-restart systemd ; le daemon re-résout l'appareil par son nom</td></tr>
-        <tr><td>Rate limits API en tournant vite le bouton</td><td>Coalescence : seul le dernier état volume/piste est envoyé, ≥ 250 ms d'écart</td></tr>
-      </table>
-      <h3>Hors périmètre (YAGNI)</h3>
-      <p>Batterie, écran, web UI, multi-room, « stations » présélectionnées sur le cadran (le mécanisme de tuning s'y prêterait bien plus tard : présélections → playlists).</p>
-    </div>
-  </section>
-
-  <footer>LEGO RADIO × RASPBERRY PI · PLAN 2026-06-07 · ~45–55 € · 8 PHASES</footer>
+  <footer><a href="https://github.com/mathemagie/radio_spotify_lego">Code source sur GitHub</a> · Prototype mis à jour le 11 décembre 2026</footer>
 </div>
 
 <script>
