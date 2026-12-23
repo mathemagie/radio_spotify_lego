@@ -355,6 +355,53 @@ class TestLoadLikes(unittest.TestCase):
         self.assertIn("boom", p.error)
 
 
+class TestPreferredDevice(unittest.TestCase):
+    def setUp(self):
+        self.pi = {"id": "pi", "name": "LEGO Radio Soloist", "is_active": True}
+        self.phone = {"id": "phone", "name": "iPhone", "is_active": False}
+        self.sp = FakeSP(devices=[self.pi, self.phone])
+        self.p = lr.Player(self.sp, preferred_device="iPhone")
+
+    def test_selects_phone_without_forcing_play_and_lists_it_first(self):
+        self.p.select_default_device()
+        self.assertEqual(
+            self.sp.calls_to("transfer_playback"),
+            [{"device_id": "phone", "force_play": False}],
+        )
+        self.assertEqual(self.p.devices()[0], self.phone)
+        self.assertEqual(self.sp.calls_to("start_playback"), [])
+
+    def test_already_active_phone_needs_no_transfer(self):
+        self.pi["is_active"] = False
+        self.phone["is_active"] = True
+        self.p.select_default_device()
+        self.assertEqual(self.sp.calls_to("transfer_playback"), [])
+        self.assertEqual(self.p._device_id(), "phone")
+
+    def test_missing_phone_does_not_play_on_speaker_and_can_reappear(self):
+        self.sp.device_payload["devices"] = [self.pi]
+        self.p.select_default_device()
+        self.assertIn("iPhone", self.p.error)
+        self.assertEqual(self.sp.calls_to("transfer_playback"), [])
+        self.p.playback = {"device": self.pi}
+        with self.assertRaisesRegex(RuntimeError, "iPhone"):
+            self.p._device_id()
+        self.sp.device_payload["devices"].append(self.phone)
+        self.p.toggle_pause()
+        self.assertTrue(wait_until(lambda: self.sp.calls_to("start_playback")))
+        self.assertEqual(self.sp.calls_to("start_playback")[0]["device_id"], "phone")
+
+    def test_manual_choice_overrides_phone_even_before_next_poll(self):
+        self.p.transfer(self.pi)
+        self.assertTrue(wait_until(lambda: self.sp.calls_to("transfer_playback")))
+        self.assertEqual(self.p._device_id(), "pi")
+        self.assertEqual(self.p.devices()[0], self.pi)
+
+    def test_no_preference_keeps_normal_startup(self):
+        lr.Player(self.sp).select_default_device()
+        self.assertEqual(self.sp.calls, [])
+
+
 class TestPlayFrom(unittest.TestCase):
     def setUp(self):
         self.sp = FakeSP(playback=playing_state())

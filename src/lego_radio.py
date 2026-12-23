@@ -145,8 +145,9 @@ def get_spotify(cfg):
 class Player:
     """Background-synced state for liked tracks + playback."""
 
-    def __init__(self, sp):
+    def __init__(self, sp, preferred_device=None):
         self.sp = sp
+        self.preferred_device = preferred_device
         self.lock = threading.Lock()
         self.tracks = []  # [{uri, name, artist, album, ms}]
         self.loading = True
@@ -386,11 +387,16 @@ class Player:
     def toggle_pause(self):
         with self.lock:
             playing = bool(self.playback and self.playback.get("is_playing"))
+            preferred = self.preferred_device
             if self.playback:  # optimistic flip so the UI reacts instantly
                 self.playback["is_playing"] = not playing
                 self.poll_ts = time.monotonic()
         if playing:
             self._cmd(lambda: self.sp.pause_playback(), "pause")
+        elif preferred:
+            self._cmd(
+                lambda: self.sp.start_playback(device_id=self._device_id()), "resume"
+            )
         else:
             self._cmd(lambda: self.sp.start_playback(), "resume")
 
@@ -472,13 +478,41 @@ class Player:
 
     def devices(self):
         try:
-            return self.sp.devices().get("devices", [])
+            devices = self.sp.devices().get("devices", [])
+            with self.lock:
+                preferred = self.preferred_device
+            if preferred:
+                return sorted(devices, key=lambda d: d.get("name") != preferred)
+            return devices
         except Exception as e:
             self.flag_error(f"devices: {e}")
             return []
 
+    def _find_device(self, name):
+        for device in self.devices():
+            if (
+                device.get("name") == name
+                and device.get("id")
+                and not device.get("is_restricted")
+            ):
+                return device
+        raise RuntimeError(f"open Spotify on {name} or choose a device with [d]")
+
+    def select_default_device(self):
+        """Run once before the UI starts. Preserve paused playback."""
+        if not self.preferred_device:
+            return
+        try:
+            device = self._find_device(self.preferred_device)
+            if not device.get("is_active"):
+                self.sp.transfer_playback(device["id"], force_play=False)
+        except Exception as e:
+            self.flag_error(f"device: {e}")
+
     def transfer(self, device):
         with self.lock:  # optimistic: show the new device in the bar now
+            if self.preferred_device:
+                self.preferred_device = device["name"]
             if self.playback and self.playback.get("device"):
                 self.playback["device"] = dict(
                     self.playback["device"], id=device["id"], name=device["name"]
@@ -489,9 +523,16 @@ class Player:
 
     def _device_id(self):
         with self.lock:
-            pb = self.playback
-        if pb and pb.get("device"):
-            return pb["device"]["id"]
+            device = (self.playback or {}).get("device") or {}
+            preferred = self.preferred_device
+        if preferred and (
+            device.get("name") != preferred
+            or not device.get("id")
+            or device.get("is_restricted")
+        ):
+            return self._find_device(preferred)["id"]
+        if device.get("id"):
+            return device["id"]
         devs = self.devices()
         return devs[0]["id"] if devs else None
 
@@ -1234,7 +1275,8 @@ def main():
         f"  {G}✓ hello, {B}{me.get('display_name') or me['id']}{X}{G} — building bricks…{X}"
     )
 
-    player = Player(sp)
+    player = Player(sp, preferred_device=os.environ.get("LEGO_RADIO_DEVICE"))
+    player.select_default_device()
     threading.Thread(target=player.load_likes, daemon=True).start()
     stop = threading.Event()
     threading.Thread(target=player.poll_loop, args=(stop,), daemon=True).start()
