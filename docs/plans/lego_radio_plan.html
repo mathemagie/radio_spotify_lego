@@ -279,7 +279,7 @@ footer{letter-spacing:.04em}
       <div class="hero-top">
         <div>
           <h1 class="brand">LEGO RADIO<small>× RASPBERRY PI · SET 10334</small></h1>
-          <p class="sub">Un appui sur le bouton LEGO passe au morceau suivant. Le Raspberry Pi 3 mesure la distance avec un capteur à ultrasons et commande le lecteur Spotify actif.</p>
+          <p class="sub">Approche ta main à 3–6 cm du capteur pour passer au morceau suivant. Retire-la à 10 cm ou plus pour recommencer. Le Raspberry Pi 3 pilote le lecteur Spotify actif.</p>
         </div>
         <figure class="set-photo">
           <img src="https://www.lego.com/cdn/cs/set/assets/blt429843c3c3c643b5/10334.png?format=webply&amp;fit=bounds&amp;quality=60&amp;width=800&amp;height=800&amp;dpr=2" alt="LEGO Retro Radio — set 10334">
@@ -362,14 +362,19 @@ footer{letter-spacing:.04em}
         <h3>Travaux terminés le <time datetime="2026-12-30">30 décembre 2026</time></h3>
         <ul class="bilan-liste">
           <li><strong>Capteur câblé et testé.</strong> Le diagnostic Python a suivi la main de 15 à 3 cm, à raison de dix mesures par seconde.</li>
-          <li><strong>Seuils réglés.</strong> À 10–16 cm, le bouton est prêt. À 3–6 cm, il déclenche le passage au titre suivant. Deux mesures consécutives confirment chaque position.</li>
+          <li><strong>Passage rapide de la main détecté.</strong> Le bouton est prêt dès 10 cm, même à 20, 30 ou 50 cm. La main peut arriver directement à 3–6 cm. Deux mesures consécutives confirment chaque position.</li>
           <li><strong>Appui prolongé testé.</strong> Maintenir le bouton enfoncé ne saute qu’un morceau. Il faut revenir au repos pour déclencher un nouvel appui.</li>
-          <li><strong>Commande Spotify vérifiée sur iPhone.</strong> Lors du premier essai, Spotify a accepté trois commandes pour trois appuis détectés à 3,9 cm.</li>
+          <li><strong>Commande Spotify vérifiée sur iPhone.</strong> Lors du premier essai, Spotify a accepté trois commandes pour trois appuis à 3,9 cm. Après le réglage, un passage de 43,4 à 3,2 cm a déclenché une seule commande.</li>
+          <li><strong>Diagnostic en parallèle.</strong> Le service partage les distances avec le terminal. Deux affichages ont fonctionné en même temps sans bloquer le bouton.</li>
+          <li><strong>Deux essais de 20 secondes.</strong> Spotify a accepté une commande par essai, à 3,6 cm dans les deux cas. Le capteur a fourni 195 puis 191 mesures valides sur 200.</li>
           <li><strong>Démarrage automatique configuré.</strong> La session du Pi s’ouvre automatiquement et lance le service du bouton sans SSH. Après un redémarrage du service, le capteur a repris ses mesures.</li>
         </ul>
         <p><strong class="suite">Prochain test</strong> · Redémarrer le Pi et vérifier qu’un appui change de titre sans ouvrir de session SSH.</p>
         <details>
-          <summary>Vérifier le service et suivre les appuis sur le Pi</summary>
+          <summary>Voir les distances en direct et suivre les appuis sur le Pi</summary>
+          <p>Le bouton reste actif pendant la mesure. <kbd>Ctrl+C</kbd> ferme uniquement l’affichage.</p>
+          <pre><code>/usr/bin/python3 ~/radio_spotify_lego/docs/test-capteur.py</code></pre>
+          <p>Pour vérifier le service et consulter le journal des commandes Spotify, utilise ces deux commandes.</p>
           <pre><code>systemctl --user status lego-radio-bouton.service
 journalctl -f _SYSTEMD_USER_UNIT=lego-radio-bouton.service</code></pre>
         </details>
