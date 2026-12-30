@@ -229,6 +229,29 @@ details{margin-top:18px;border-top:1px solid #d6caaf;padding-top:10px}
 summary{cursor:pointer;font-weight:700}
 table caption{text-align:left;font-weight:700;margin-bottom:5px}
 footer{letter-spacing:.04em}
+/* Bouton à ultrasons */
+#bouton,#bilan{scroll-margin-top:20px}
+.montage{display:grid;grid-template-columns:1.55fr 1fr;gap:24px;align-items:center}
+.montage figure{min-width:0}
+.schema{display:block;background:white;padding:10px;border-radius:10px;cursor:zoom-in}
+.schema img{display:block;width:100%;height:auto}
+.montage figcaption{font-size:13px;margin-top:8px;color:#544939}
+.montage figcaption a:first-child{font-weight:700;color:var(--olive-deep)}
+.broches{list-style:none;padding:0;margin:12px 0}
+.broches li{display:flex;align-items:center;gap:10px;border-bottom:1px solid #d6caaf;padding:6px 0}
+.broches li::before{content:"";width:20px;height:5px;border-radius:4px;background:var(--fil);flex:none}
+.broches strong{min-width:48px}
+.broches li:nth-child(1){--fil:#b41912}
+.broches li:nth-child(2){--fil:#13822b}
+.broches li:nth-child(3){--fil:#1b60be}
+.broches li:nth-child(4){--fil:#151515}
+.montage p{font-size:15px}
+.bilan-liste{list-style:none;padding:0;margin:12px 0}
+.bilan-liste li{position:relative;padding:9px 0 9px 32px;margin:0;border-bottom:1px solid #433a2b}
+.bilan-liste li::before{content:"✓";position:absolute;left:0;top:11px;width:20px;line-height:20px;text-align:center;border-radius:4px;background:var(--mustard);color:var(--walnut);font-weight:900}
+#bilan strong{color:var(--cream)}
+#bilan .suite{color:var(--mustard)}
+@media(max-width:800px){.montage{grid-template-columns:1fr;gap:18px}}
 @media(max-width:600px){
   body{padding:24px 12px 50px}
   .radio{padding:9px}
@@ -237,7 +260,8 @@ footer{letter-spacing:.04em}
   .hero-top>div:first-child{flex-basis:100%}
   .dial{padding-inline:8px}
   .dial-scale{gap:4px}
-  .freq{font-size:11px}
+  .freq{font-size:clamp(9px,2.9vw,11px)}
+  .card{overflow-wrap:anywhere}
   .panel-row{gap:14px}
   .knob{width:53px;height:53px}
   .knob span{font-size:8px;letter-spacing:0}
@@ -255,7 +279,7 @@ footer{letter-spacing:.04em}
       <div class="hero-top">
         <div>
           <h1 class="brand">LEGO RADIO<small>× RASPBERRY PI · SET 10334</small></h1>
-          <p class="sub">Le Pi 3 lit Spotify sur une enceinte Bose en Bluetooth. Les titres se choisissent en SSH. Les boutons de la radio LEGO prendront le relais après le montage.</p>
+          <p class="sub">Un appui sur le bouton LEGO passe au morceau suivant. Le Raspberry Pi 3 mesure la distance avec un capteur à ultrasons et commande le lecteur Spotify actif.</p>
         </div>
         <figure class="set-photo">
           <img src="https://www.lego.com/cdn/cs/set/assets/blt429843c3c3c643b5/10334.png?format=webply&amp;fit=bounds&amp;quality=60&amp;width=800&amp;height=800&amp;dpr=2" alt="LEGO Retro Radio — set 10334">
@@ -265,10 +289,11 @@ footer{letter-spacing:.04em}
 
       <div class="dial">
         <nav class="dial-scale" aria-label="Sections du projet">
+          <a class="freq" href="#bouton">Bouton</a>
           <a class="freq" href="#arch">Prototype</a>
           <a class="freq" href="#soft">Terminal</a>
           <a class="freq" href="#audio">Bluetooth</a>
-          <a class="freq" href="#phases">Montage LEGO</a>
+          <a class="freq" href="#phases">LEGO</a>
         </nav>
         <div class="needle"></div>
         <div class="onair" aria-hidden="true">
@@ -309,8 +334,47 @@ footer{letter-spacing:.04em}
       <div class="chip"><em>Carte</em><strong>Raspberry Pi 3 Model B · 64 bits</strong></div>
       <div class="chip"><em>Lecture</em><strong>Spotify Soloist · service utilisateur</strong></div>
       <div class="chip"><em>Sortie audio</em><strong>Bose SoundLink Mini II · Bluetooth</strong></div>
-      <div class="chip"><em>Commandes</em><strong>Titres likés depuis le terminal SSH</strong></div>
+      <div class="chip"><em>Commandes</em><strong>Bouton à ultrasons et terminal SSH</strong></div>
     </div>
+
+    <section id="bouton">
+      <h2>Un appui, un morceau</h2>
+      <div class="card montage">
+        <figure>
+          <a class="schema" href="hc-sr04-two-pin.png" aria-label="Agrandir le schéma de câblage du HC-SR04">
+            <img src="hc-sr04-two-pin.png" width="1392" height="1077" alt="Câblage du HC-SR04 sur plaque d’essai. La résistance de 330 Ω relie ECHO au fil bleu de GPIO24. Celle de 470 Ω relie ce point à la masse.">
+          </a>
+          <figcaption><a href="hc-sr04-two-pin.png">Agrandir le schéma</a> · <a href="https://raw.githubusercontent.com/fivdi/pi-io/master/doc/hc-sr04-two-pin.png">Original de Brian Cooke (pi-io)</a> · <a href="hc-sr04-license.txt">Licence MIT</a></figcaption>
+        </figure>
+        <div>
+          <h3>Brancher le HC-SR04 sur le Pi 3</h3>
+          <p>Débranche le Pi avant le câblage. Le dessin montre un ancien modèle à 26 broches. Les numéros ci-dessous correspondent au connecteur à 40 broches du Pi 3.</p>
+          <ul class="broches">
+            <li><strong>VCC</strong> 5 V · broche 2</li>
+            <li><strong>TRIG</strong> GPIO23 · broche 16</li>
+            <li><strong>ECHO</strong> GPIO24 via le pont · broche 18</li>
+            <li><strong>GND</strong> Masse · broche 25 ou 6</li>
+          </ul>
+          <p><strong>Ne branche jamais ECHO directement sur le Pi.</strong> Place 330 Ω entre ECHO et GPIO24, puis 470 Ω entre GPIO24 et la masse. Le fil bleu reçoit environ 2,94 V au lieu de 5 V.</p>
+        </div>
+      </div>
+      <div class="card dark" id="bilan">
+        <h3>Travaux terminés le <time datetime="2026-12-30">30 décembre 2026</time></h3>
+        <ul class="bilan-liste">
+          <li><strong>Capteur câblé et testé.</strong> Le diagnostic Python a suivi la main de 15 à 3 cm, à raison de dix mesures par seconde.</li>
+          <li><strong>Seuils réglés.</strong> À 10–16 cm, le bouton est prêt. À 3–6 cm, il déclenche le passage au titre suivant. Deux mesures consécutives confirment chaque position.</li>
+          <li><strong>Appui prolongé testé.</strong> Maintenir le bouton enfoncé ne saute qu’un morceau. Il faut revenir au repos pour déclencher un nouvel appui.</li>
+          <li><strong>Commande Spotify vérifiée sur iPhone.</strong> Lors du premier essai, Spotify a accepté trois commandes pour trois appuis détectés à 3,9 cm.</li>
+          <li><strong>Démarrage automatique configuré.</strong> La session du Pi s’ouvre automatiquement et lance le service du bouton sans SSH. Après un redémarrage du service, le capteur a repris ses mesures.</li>
+        </ul>
+        <p><strong class="suite">Prochain test</strong> · Redémarrer le Pi et vérifier qu’un appui change de titre sans ouvrir de session SSH.</p>
+        <details>
+          <summary>Vérifier le service et suivre les appuis sur le Pi</summary>
+          <pre><code>systemctl --user status lego-radio-bouton.service
+journalctl -f _SYSTEMD_USER_UNIT=lego-radio-bouton.service</code></pre>
+        </details>
+      </div>
+    </section>
 
     <section id="arch">
       <h2>Le prototype sur établi</h2>
@@ -380,7 +444,7 @@ scan off</code></pre>
       <h2>Prochaine étape · montage LEGO</h2>
       <div class="card" id="hw">
         <p><a href="lego-10334-bouton-spotify.html">Dans ma radio LEGO · essayer la maquette interactive</a> — Tourne la molette et découvre comment les engrenages peuvent changer de station.</p>
-        <p>Le montage sur établi utilise un <strong>Raspberry Pi 3 Model B</strong>, une microSD, une alimentation 5 V et le Bose externe. Il reste à vérifier l’encombrement de la carte dans le set 10334 et à adapter deux encodeurs aux boutons.</p>
+        <p>Le <a href="#bouton">bouton à ultrasons</a> commande déjà le passage au titre suivant. Il reste à vérifier la place disponible pour le Pi 3 dans le set 10334 et à essayer deux encodeurs pour les commandes rotatives.</p>
         <div class="controls" id="controls">
           <div class="ctl"><em>Bouton volume · prévu</em><strong>Tourner pour régler le volume, appuyer pour mettre en pause ou reprendre.</strong></div>
           <div class="ctl"><em>Bouton sélection · prévu</em><strong>Tourner pour changer de titre. Le choix de playlists en guise de stations viendra ensuite.</strong></div>
@@ -416,7 +480,7 @@ wpctl status</code></pre>
     </section>
   </main>
 
-  <footer><a href="https://github.com/mathemagie/radio_spotify_lego">Code source sur GitHub</a> · Prototype mis à jour le 11 décembre 2026</footer>
+  <footer><a href="https://github.com/mathemagie/radio_spotify_lego">Code source sur GitHub</a> · <a href="#bilan">Bilan du 30 décembre 2026</a></footer>
 </div>
 
 <script>

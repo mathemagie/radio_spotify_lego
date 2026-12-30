@@ -1,0 +1,1 @@
+../docs/plans/hc-sr04-license.txt
