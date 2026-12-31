@@ -229,8 +229,33 @@ details{margin-top:18px;border-top:1px solid #d6caaf;padding-top:10px}
 summary{cursor:pointer;font-weight:700}
 table caption{text-align:left;font-weight:700;margin-bottom:5px}
 footer{letter-spacing:.04em}
+/* Permaliens */
+main [id]{scroll-margin-top:20px}
+section:target,section:has(:target){animation-delay:-1s}
+.permalink{
+  display:inline-grid;place-items:center;width:32px;height:32px;
+  border-radius:50%;vertical-align:middle;color:inherit;
+}
+.permalink::before{
+  content:"";width:19px;height:19px;background:currentColor;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7.5.5l4-4a5 5 0 0 0-7-7L12 5M14 11a5 5 0 0 0-7.5-.5l-4 4a5 5 0 0 0 7 7L12 19'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.permalink:hover,.permalink:focus-visible{background:var(--mustard);color:var(--walnut)}
+.permalink:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
+h2,h3,caption,.disclosure{position:relative}
+h2,h3,caption,summary{padding-right:40px}
+h2 .permalink,h3 .permalink,caption .permalink,.disclosure .permalink{
+  position:absolute;right:0;top:0;
+}
+h2 .permalink{top:calc(.8em - 16px)}
+.disclosure .permalink{top:8px}
+p .permalink,.ctl .permalink{float:right;margin:-3px 0 0 6px}
+#link-status:not(:empty){
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+  background:var(--cream);color:var(--ink);border-radius:8px;
+  padding:8px 16px;box-shadow:0 4px 20px #0006;font-weight:700;text-align:center;
+}
 /* Bouton à ultrasons */
-#bouton,#bilan{scroll-margin-top:20px}
 .montage{display:grid;grid-template-columns:1.55fr 1fr;gap:24px;align-items:center}
 .montage figure{min-width:0}
 .schema{display:block;background:white;padding:10px;border-radius:10px;cursor:zoom-in}
@@ -338,8 +363,8 @@ footer{letter-spacing:.04em}
     </div>
 
     <section id="bouton">
-      <h2>Un appui, un morceau</h2>
-      <div class="card montage">
+      <h2>Un appui, un morceau<a class="permalink" href="#bouton" aria-label="Copier le lien vers le bouton à ultrasons"></a></h2>
+      <div class="card montage" id="schema">
         <figure>
           <a class="schema" href="hc-sr04-two-pin.png" aria-label="Agrandir le schéma de câblage du HC-SR04">
             <img src="hc-sr04-two-pin.png" width="1392" height="1077" alt="Câblage du HC-SR04 sur plaque d’essai. La résistance de 330 Ω relie ECHO au fil bleu de GPIO24. Celle de 470 Ω relie ce point à la masse.">
@@ -347,7 +372,7 @@ footer{letter-spacing:.04em}
           <figcaption><a href="hc-sr04-two-pin.png">Agrandir le schéma</a> · <a href="https://raw.githubusercontent.com/fivdi/pi-io/master/doc/hc-sr04-two-pin.png">Original de Brian Cooke (pi-io)</a> · <a href="hc-sr04-license.txt">Licence MIT</a></figcaption>
         </figure>
         <div>
-          <h3>Brancher le HC-SR04 sur le Pi 3</h3>
+          <h3>Brancher le HC-SR04 sur le Pi 3<a class="permalink" href="#schema" aria-label="Copier le lien vers le schéma de câblage"></a></h3>
           <p>Débranche le Pi avant le câblage. Le dessin montre un ancien modèle à 26 broches. Les numéros ci-dessous correspondent au connecteur à 40 broches du Pi 3.</p>
           <ul class="broches">
             <li><strong>VCC</strong> 5 V · broche 2</li>
@@ -359,7 +384,7 @@ footer{letter-spacing:.04em}
         </div>
       </div>
       <div class="card dark" id="bilan">
-        <h3>Travaux terminés le <time datetime="2026-12-30">30 décembre 2026</time></h3>
+        <h3>Travaux terminés le <time datetime="2026-12-30">30 décembre 2026</time><a class="permalink" href="#bilan" aria-label="Copier le lien vers le bilan du 30 décembre 2026"></a></h3>
         <ul class="bilan-liste">
           <li><strong>Capteur câblé et testé.</strong> Le diagnostic Python a suivi la main de 15 à 3 cm, à raison de dix mesures par seconde.</li>
           <li><strong>Passage rapide de la main détecté.</strong> Le bouton est prêt dès 10 cm, même à 20, 30 ou 50 cm. La main peut arriver directement à 3–6 cm. Deux mesures consécutives confirment chaque position.</li>
@@ -370,19 +395,22 @@ footer{letter-spacing:.04em}
           <li><strong>Démarrage automatique configuré.</strong> La session du Pi s’ouvre automatiquement et lance le service du bouton sans SSH. Après un redémarrage du service, le capteur a repris ses mesures.</li>
         </ul>
         <p><strong class="suite">Prochain test</strong> · Redémarrer le Pi et vérifier qu’un appui change de titre sans ouvrir de session SSH.</p>
-        <details>
-          <summary>Voir les distances en direct et suivre les appuis sur le Pi</summary>
-          <p>Le bouton reste actif pendant la mesure. <kbd>Ctrl+C</kbd> ferme uniquement l’affichage.</p>
-          <pre><code>/usr/bin/python3 ~/radio_spotify_lego/docs/test-capteur.py</code></pre>
-          <p>Pour vérifier le service et consulter le journal des commandes Spotify, utilise ces deux commandes.</p>
-          <pre><code>systemctl --user status lego-radio-bouton.service
+        <div class="disclosure">
+          <details id="diagnostic">
+            <summary>Voir les distances en direct et suivre les appuis sur le Pi</summary>
+            <p>Le bouton reste actif pendant la mesure. <kbd>Ctrl+C</kbd> ferme uniquement l’affichage.</p>
+            <pre><code>/usr/bin/python3 ~/radio_spotify_lego/docs/test-capteur.py</code></pre>
+            <p>Pour vérifier le service et consulter le journal des commandes Spotify, utilise ces deux commandes.</p>
+            <pre><code>systemctl --user status lego-radio-bouton.service
 journalctl -f _SYSTEMD_USER_UNIT=lego-radio-bouton.service</code></pre>
-        </details>
+          </details>
+          <a class="permalink" href="#diagnostic" aria-label="Copier le lien vers le suivi des appuis"></a>
+        </div>
       </div>
     </section>
 
     <section id="arch">
-      <h2>Le prototype sur établi</h2>
+      <h2>Le prototype sur établi<a class="permalink" href="#arch" aria-label="Copier le lien vers le prototype sur établi"></a></h2>
       <div class="card dark">
         <p><code>lego-radio</code> affiche les <strong>Titres likés</strong> via l’API Spotify et pilote la lecture. <strong>Soloist</strong>, le lecteur officiel pour Raspberry Pi, reçoit la musique sur le Pi. PipeWire l’envoie vers le Bose.</p>
         <div class="flow" aria-label="Du terminal à l’enceinte">
@@ -393,13 +421,13 @@ journalctl -f _SYSTEMD_USER_UNIT=lego-radio-bouton.service</code></pre>
     </section>
 
     <section id="soft">
-      <h2>Choisir un titre en SSH</h2>
+      <h2>Choisir un titre en SSH<a class="permalink" href="#soft" aria-label="Copier le lien vers le choix d’un titre en SSH"></a></h2>
       <div class="card">
         <p>Depuis un ordinateur sur le réseau du Pi, remplace <code>utilisateur@adresse-du-pi</code> par ton compte et l’adresse locale du Pi. La connexion par clé SSH a été vérifiée sur le prototype.</p>
         <pre><code>ssh utilisateur@adresse-du-pi
 lego-radio</code></pre>
         <table class="left">
-          <caption>Touches principales</caption>
+          <caption id="touches">Touches principales<a class="permalink" href="#touches" aria-label="Copier le lien vers les touches principales"></a></caption>
           <thead><tr><th scope="col">Touche</th><th scope="col">Action</th></tr></thead>
           <tbody>
             <tr><td>↑ / ↓</td><td>Choisir un titre</td></tr>
@@ -409,8 +437,8 @@ lego-radio</code></pre>
           </tbody>
         </table>
       </div>
-      <div class="card">
-        <h3>Configurer Soloist sur le Pi</h3>
+      <div class="card" id="soloist">
+        <h3>Configurer Soloist sur le Pi<a class="permalink" href="#soloist" aria-label="Copier le lien vers la configuration de Soloist"></a></h3>
         <ol>
           <li>Installer <strong>Soloist pour Linux ARM64</strong> sur le Pi. Le prototype le lance avec le service utilisateur <code>lego-radio-soloist.service</code>. <a href="https://developer.spotify.com/documentation/soloist/reference/downloads-and-updates">Téléchargements officiels</a></li>
           <li>Générer une clé Soloist avec un compte Spotify Premium. Sur le Pi configuré pour ce projet, <code>lego-radio-soloist-setup</code> lit la clé à une invite masquée. Garder la clé et les jetons Spotify privés. <a href="https://developer.spotify.com/dashboard/soloist">Clé API Soloist</a></li>
@@ -420,9 +448,9 @@ lego-radio</code></pre>
     </section>
 
     <section id="audio">
-      <h2>Audio Bluetooth</h2>
-      <div class="card">
-        <h3>Associer le Bose</h3>
+      <h2>Audio Bluetooth<a class="permalink" href="#audio" aria-label="Copier le lien vers l’audio Bluetooth"></a></h2>
+      <div class="card" id="bose">
+        <h3>Associer le Bose<a class="permalink" href="#bose" aria-label="Copier le lien vers l’association du Bose"></a></h3>
         <p>Mettre le Bose en mode appairage, puis utiliser <code>bluetoothctl</code> sur le Pi.</p>
         <pre><code>power on
 scan on
@@ -432,8 +460,8 @@ connect ADRESSE_DU_BOSE
 scan off</code></pre>
         <p>Dans le shell, repérer la sortie Bose avec <code>wpctl status</code>, puis la sélectionner avec <code>wpctl set-default ID_DE_LA_SORTIE</code>. Soloist utilise la sortie par défaut de PipeWire.</p>
       </div>
-      <div class="card test-audio">
-        <h3>Bip de test · 5 secondes</h3>
+      <div class="card test-audio" id="bip">
+        <h3>Bip de test · 5 secondes<a class="permalink" href="#bip" aria-label="Copier le lien vers le bip de test"></a></h3>
         <p>Ce bip a été envoyé par le Pi et entendu sur le Bose. Ici, le lecteur le joue sur la sortie audio de ton navigateur.</p>
         <audio controls preload="none" aria-label="Bip de test audio de cinq secondes">
           <source src="test-micro.mp3" type="audio/mpeg">
@@ -446,30 +474,33 @@ scan off</code></pre>
     </section>
 
     <section id="phases">
-      <h2>Prochaine étape · montage LEGO</h2>
+      <h2>Prochaine étape · montage LEGO<a class="permalink" href="#phases" aria-label="Copier le lien vers le montage LEGO"></a></h2>
       <div class="card" id="hw">
-        <p><a href="lego-10334-bouton-spotify.html">Dans ma radio LEGO · essayer la maquette interactive</a> — Tourne la molette et découvre comment les engrenages peuvent changer de station.</p>
+        <p><a class="permalink" href="#hw" aria-label="Copier le lien vers la maquette interactive"></a><a href="lego-10334-bouton-spotify.html">Dans ma radio LEGO · essayer la maquette interactive</a> — Tourne la molette et découvre comment les engrenages peuvent changer de station.</p>
         <p>Le <a href="#bouton">bouton à ultrasons</a> commande déjà le passage au titre suivant. Il reste à vérifier la place disponible pour le Pi 3 dans le set 10334 et à essayer deux encodeurs pour les commandes rotatives.</p>
         <div class="controls" id="controls">
-          <div class="ctl"><em>Bouton volume · prévu</em><strong>Tourner pour régler le volume, appuyer pour mettre en pause ou reprendre.</strong></div>
+          <div class="ctl"><a class="permalink" href="#controls" aria-label="Copier le lien vers les commandes prévues"></a><em>Bouton volume · prévu</em><strong>Tourner pour régler le volume, appuyer pour mettre en pause ou reprendre.</strong></div>
           <div class="ctl"><em>Bouton sélection · prévu</em><strong>Tourner pour changer de titre. Le choix de playlists en guise de stations viendra ensuite.</strong></div>
         </div>
-        <details id="wiring">
-          <summary>Broches proposées pour les encodeurs KY-040</summary>
-          <table class="left">
-            <thead><tr><th scope="col">Bouton</th><th scope="col">CLK</th><th scope="col">DT</th><th scope="col">SW</th></tr></thead>
-            <tbody>
-              <tr><td>Volume</td><td>GPIO 5</td><td>GPIO 6</td><td>GPIO 13</td></tr>
-              <tr><td>Sélection</td><td>GPIO 16</td><td>GPIO 20</td><td>GPIO 26</td></tr>
-            </tbody>
-          </table>
-          <p>Alimentation proposée pour les encodeurs en 3,3 V et masse commune. Les GPIO et la fixation des boutons restent à tester. Un haut-parleur interne avec ampli I²S reste une option pour le montage final.</p>
-        </details>
+        <div class="disclosure">
+          <details id="wiring">
+            <summary>Broches proposées pour les encodeurs KY-040</summary>
+            <table class="left">
+              <thead><tr><th scope="col">Bouton</th><th scope="col">CLK</th><th scope="col">DT</th><th scope="col">SW</th></tr></thead>
+              <tbody>
+                <tr><td>Volume</td><td>GPIO 5</td><td>GPIO 6</td><td>GPIO 13</td></tr>
+                <tr><td>Sélection</td><td>GPIO 16</td><td>GPIO 20</td><td>GPIO 26</td></tr>
+              </tbody>
+            </table>
+            <p>Alimentation proposée pour les encodeurs en 3,3 V et masse commune. Les GPIO et la fixation des boutons restent à tester. Un haut-parleur interne avec ampli I²S reste une option pour le montage final.</p>
+          </details>
+          <a class="permalink" href="#wiring" aria-label="Copier le lien vers les broches des encodeurs"></a>
+        </div>
       </div>
     </section>
 
     <section id="risk">
-      <h2>Dépannage du prototype</h2>
+      <h2>Dépannage du prototype<a class="permalink" href="#risk" aria-label="Copier le lien vers le dépannage du prototype"></a></h2>
       <div class="card dark">
         <pre><code>systemctl --user status lego-radio-soloist.service
 soloist ctl status
@@ -488,7 +519,37 @@ wpctl status</code></pre>
   <footer><a href="https://github.com/mathemagie/radio_spotify_lego">Code source sur GitHub</a> · <a href="#bilan">Bilan du 30 décembre 2026</a></footer>
 </div>
 
+<div id="link-status" role="status"></div>
 <script>
+function revealDetails() {
+  const panel = document.getElementById(location.hash.slice(1));
+  if (panel instanceof HTMLDetailsElement && !panel.open) {
+    panel.open = true;
+    panel.scrollIntoView();
+  }
+}
+window.addEventListener("hashchange", revealDetails);
+revealDetails();
+
+const linkStatus = document.getElementById("link-status");
+let clearStatus;
+document.querySelectorAll(".permalink").forEach(link => {
+  link.title = link.getAttribute("aria-label");
+  link.addEventListener("click", async event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    // Un second clic sur la même ancre ne déclenche pas hashchange.
+    if (location.hash === link.hash) revealDetails();
+    try {
+      await navigator.clipboard.writeText(link.href);
+      linkStatus.textContent = "Lien copié";
+    } catch {
+      linkStatus.textContent = "Lien direct dans la barre d’adresse";
+    }
+    clearTimeout(clearStatus);
+    clearStatus = setTimeout(() => { linkStatus.textContent = ""; }, 2500);
+  });
+});
+
 // Build the grille equalizer: thin bars that bounce at staggered tempos,
 // so the radio looks like it's playing. SVG <rect>s scaled via CSS.
 (function () {
